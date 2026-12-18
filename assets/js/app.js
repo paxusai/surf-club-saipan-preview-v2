@@ -177,7 +177,7 @@
     var variants = it.variants && it.variants.length > 1 ? '<div class="variants">' + it.variants.map(function (v) { return "<span>" + esc(v.label) + " <b>" + money(v.price) + "</b></span>"; }).join("") + "</div>" : "";
     openModal(
       '<div class="qv">' +
-        (it.img ? '<div class="qv-media"><img src="' + esc(it.img) + '" alt="' + esc(it.name) + '"></div>' : "") +
+        (it.img ? '<div class="qv-media"><img src="' + esc(it.img) + '" alt="' + esc((it.photo && it.photo.representative ? "Sample photo of " : "") + it.name) + '">' + photoNote(it) + "</div>" : "") +
         '<div class="qv-body"' + (it.img ? "" : ' style="grid-column:1/-1"') + ">" +
           '<p class="label">' + esc(it.catName) + "</p>" +
           '<h3 class="display" id="modal-title">' + esc(it.name) + "</h3>" +
@@ -189,6 +189,15 @@
           '<p class="qv-src">Price from Surf Club\'s current menu. 10% service charge applies.</p>' +
         "</div></div>"
     );
+  }
+
+  /* Stand-in photos (see data.js): say so, and credit the photographer as the license requires. */
+  function photoNote(it) {
+    var p = it.photo;
+    if (!p || !p.representative) return "";
+    var lic = p.licenseUrl ? '<a href="' + esc(p.licenseUrl) + '" target="_blank" rel="noopener">' + esc(p.license) + "</a>" : esc(p.license);
+    return '<p class="qv-photo-note"><b>Sample photo:</b> shows a similar dish, not Surf Club\'s own plate. ' +
+      '<a href="' + esc(p.source) + '" target="_blank" rel="noopener">Photo</a> by ' + esc(p.by) + ", " + lic + ", via Wikimedia Commons.</p>";
   }
 
   function tagsHtml(it) {
@@ -657,7 +666,7 @@
     function itemHtml(i) {
       var variants = i.variants && i.variants.length > 1 ? '<div class="variants">' + i.variants.map(function (v) { return "<span>" + esc(v.label) + " <b>" + money(v.price) + "</b></span>"; }).join("") + "</div>" : "";
       return '<article class="menu-item' + (i.img ? " has-img" : "") + '" id="' + i.id + '">' +
-        (i.img ? '<button class="menu-item-thumb" type="button" data-qv="' + i.id + '" aria-label="View photo of ' + esc(i.name) + '"><img src="' + esc(i.img) + '" alt="" loading="lazy"></button>' : "") +
+        (i.img ? '<button class="menu-item-thumb" type="button" data-qv="' + i.id + '" aria-label="View ' + (i.photo && i.photo.representative ? "sample " : "") + 'photo of ' + esc(i.name) + '"><img src="' + esc(i.img) + '" alt="" loading="lazy">' + (i.photo && i.photo.representative ? '<span class="thumb-sample" aria-hidden="true">Sample</span>' : "") + "</button>" : "") +
         "<h3>" + esc(i.name) + "</h3>" +
         '<span class="mi-price">' + (i.variants && i.variants.length > 1 ? money(minPrice(i)) + "+" : money(i.price)) + "</span>" +
         (i.desc ? '<p class="mi-desc">' + esc(i.desc) + "</p>" : "") +

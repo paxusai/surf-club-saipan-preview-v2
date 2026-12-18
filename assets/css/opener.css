@@ -1,0 +1,230 @@
+/* Surf Club opener: "Sunset Tide"
+   A west-facing sunset over the water. The logo fills like a rising tide, a mahi-mahi
+   leaps across the sun, then the sea drains away to reveal the homepage while the logo
+   flies into the header badge.
+   Self-contained: only active while <html> has .sc-intro (set by the inline script in
+   index.html). Without JS, or with reduced motion, nothing here applies. */
+
+.sc-opener { display: none; }
+
+html.sc-intro { overflow: hidden; scrollbar-gutter: stable; }
+html.sc-intro body { overflow: hidden; }
+html.sc-intro .sc-opener {
+  display: block; position: fixed; inset: 0; z-index: 9999; overflow: hidden;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  --hz: 63%;                                   /* horizon line */
+  --sun: clamp(90px, 24vmin, 230px);           /* sun diameter */
+  --t: 1;                                      /* time scale */
+}
+
+/* ---------- sky ---------- */
+.op-sky {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, #08122b 0%, #0d1c3f 26%, #172f63 46%, #284ba0 58%, #5a6fb0 61.5%, #e9a76a 63%, #1e3671 63.2%, #0d1c3f 100%);
+  animation: opSkyIn .9s ease-out both;
+}
+.op-glow {
+  position: absolute; left: 50%; top: var(--hz); width: 190vmax; height: 120vmax; transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(255, 196, 120, .55), rgba(255, 150, 90, .22) 35%, rgba(153, 183, 255, .08) 60%, transparent 75%);
+  opacity: 0; animation: opGlow 4.2s .2s cubic-bezier(.2, .7, .2, 1) forwards;
+}
+.op-stars { position: absolute; inset: 0 0 50% 0; opacity: .0; animation: opFade 1.6s .3s ease-out forwards; }
+.op-stars i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #dfe8ff; animation: opTwinkle 2.6s ease-in-out infinite; }
+
+/* ---------- sun ---------- */
+.op-sun {
+  position: absolute; left: 50%; top: var(--hz); width: var(--sun); height: var(--sun); margin: calc(var(--sun) / -2) 0 0 calc(var(--sun) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, #fffaf0 0%, #ffe7b0 38%, #ffc477 70%, #ffa25e 100%);
+  box-shadow: 0 0 60px 18px rgba(255, 190, 110, .45), 0 0 160px 60px rgba(255, 160, 90, .22);
+  transform: translate3d(0, -22vh, 0); opacity: 0;
+  animation: opSunset 4.6s .1s cubic-bezier(.25, .6, .3, 1) forwards;
+  will-change: transform;
+}
+
+/* ---------- sea (wave layers) ---------- */
+.op-sea { position: absolute; inset: 0; pointer-events: none; }
+.op-wave { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; will-change: transform; }
+.op-wave svg { display: block; width: 200%; flex: none; animation: opRoll linear infinite; will-change: transform; }
+.op-wave .fill { flex: 1; margin-top: -1px; }
+.op-wave-back  { top: calc(var(--hz) - 10px); animation: opRise 1.1s .05s cubic-bezier(.2, .8, .2, 1) both; }
+.op-wave-back svg  { height: 20px; animation-duration: 16s; }
+.op-wave-back .fill { background: linear-gradient(180deg, #1e3671, #172f63 40%, #0d1c3f); }
+.op-wave-mid   { top: 76%; animation: opRise 1.1s .18s cubic-bezier(.2, .8, .2, 1) both; }
+.op-wave-mid svg   { height: clamp(26px, 5vh, 46px); animation-duration: 11s; animation-direction: reverse; }
+.op-wave-mid .fill { background: linear-gradient(180deg, #213e83, #132a5c); }
+.op-wave-front { top: 86%; bottom: -100vh; animation: opRise 1.1s .3s cubic-bezier(.2, .8, .2, 1) both; }
+.op-wave-front svg { height: clamp(30px, 6vh, 56px); animation-duration: 7.5s; }
+.op-wave-front .fill { background: linear-gradient(180deg, #284ba0, #213e83 45vh, #172f63 100vh, #172f63); }
+
+/* sun glitter on the water, echoing the hero photo */
+.op-glitter { position: absolute; left: 50%; top: calc(var(--hz) + 4px); width: calc(var(--sun) * 1.5); transform: translateX(-50%); opacity: 0; animation: opFade 1s 1s ease-out forwards; }
+.op-glitter i {
+  display: block; height: 3px; margin: 0 auto 7px; border-radius: 3px;
+  background: linear-gradient(90deg, transparent, rgba(255, 226, 170, .95), transparent);
+  animation: opGlint 1.8s ease-in-out infinite;
+}
+
+/* ---------- leaping mahi-mahi ---------- */
+.op-leap { position: absolute; left: 50%; top: var(--hz); width: 0; height: 0; }
+.op-leap-x { position: absolute; left: 0; top: 0; transform: translate3d(calc(var(--sun) * -1.25), 0, 0); animation: opLeapX 1.15s 1.35s linear both; will-change: transform; }
+.op-leap-y { animation: opLeapY 1.15s 1.35s both; will-change: transform; }
+.op-fish {
+  --fw: clamp(54px, 11vmin, 104px);
+  position: absolute; left: calc(var(--fw) / -2); top: calc(var(--fw) * -.21); width: var(--fw); height: auto; color: #0a1636;
+  transform: rotate(-38deg); animation: opLeapR 1.15s 1.35s cubic-bezier(.45, .05, .55, .95) both;
+}
+.op-splash { position: absolute; top: var(--hz); left: 50%; width: 0; height: 0; }
+.op-splash i {
+  position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #dfe8ff; opacity: 0;
+  animation: opDrop .75s cubic-bezier(.2, .7, .3, 1) both;
+}
+.op-splash-a { margin-left: calc(var(--sun) * -1.2); }
+.op-splash-b { margin-left: calc(var(--sun) * 1.2); }
+.op-splash-a i { animation-delay: 1.36s; }
+.op-splash-b i { animation-delay: 2.46s; }
+
+/* small school of fish + bubbles in the foreground water */
+.op-school { position: absolute; left: 0; right: 0; top: 80%; height: 12%; animation: opSchool 7s .4s linear both; will-change: transform; }
+.op-school svg { position: absolute; width: clamp(18px, 3.2vmin, 30px); height: auto; color: rgba(153, 183, 255, .5); animation: opBob 1.4s ease-in-out infinite alternate; }
+.op-bubbles { position: absolute; inset: 70% 0 0 0; }
+.op-bubbles i {
+  position: absolute; bottom: -12px; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid rgba(223, 232, 255, .5); opacity: 0;
+  animation: opBubble 3.2s ease-in infinite;
+}
+
+/* ---------- logo + tagline ---------- */
+.op-center {
+  position: absolute; left: 0; right: 0; top: 0; height: var(--hz); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 0 24px calc(var(--sun) * .38); text-align: center; pointer-events: none;
+}
+.op-logo { position: relative; width: clamp(200px, min(58vw, 42vh), 380px); aspect-ratio: 708 / 520; will-change: transform; }
+.op-logo-in { position: absolute; inset: 0; animation: opLogoIn 1.3s .25s cubic-bezier(.2, .8, .2, 1) both; }
+.op-logo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.op-logo .ghost { filter: brightness(0) invert(1); opacity: .16; }
+.op-logo .fill {
+  filter: brightness(0) invert(1) drop-shadow(0 6px 24px rgba(3, 10, 30, .35));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 250' preserveAspectRatio='none'%3E%3Cpath d='M0 125Q25 106 50 125T100 125T150 125T200 125T250 125T300 125T350 125T400 125V250H0Z'/%3E%3C/svg%3E") 0 0 / 200% 250% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 250' preserveAspectRatio='none'%3E%3Cpath d='M0 125Q25 106 50 125T100 125T150 125T200 125T250 125T300 125T350 125T400 125V250H0Z'/%3E%3C/svg%3E") 0 0 / 200% 250% no-repeat;
+  animation: opTide 1.9s .55s cubic-bezier(.45, .1, .35, 1) both;
+}
+.op-logo .shine {
+  position: absolute; inset: 0;
+  -webkit-mask: url("../img/logo-surfclub.png") center / 100% 100% no-repeat; mask: url("../img/logo-surfclub.png") center / 100% 100% no-repeat;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 226, 170, .95) 50%, transparent 62%) 120% 0 / 260% 100% no-repeat;
+  animation: opShine 1.1s 2.35s ease-in-out both;
+}
+.op-badge {
+  position: absolute; left: 50%; top: 50%; width: calc(100% / .78); aspect-ratio: 1; border-radius: 50%; background: #fff;
+  transform: translate(-50%, -50%) scale(0); box-shadow: 0 4px 16px rgba(3, 10, 30, .25);
+}
+
+.op-tag { margin-top: clamp(14px, 3vh, 26px); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.op-divider { display: flex; align-items: center; gap: 12px; color: #ffd9a0; }
+.op-divider::before, .op-divider::after {
+  content: ""; width: clamp(36px, 9vw, 72px); height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 217, 160, .8));
+  transform: scaleX(0); animation: opLine .8s 2.1s cubic-bezier(.2, .8, .2, 1) both;
+}
+.op-divider::before { transform-origin: right; }
+.op-divider::after { transform-origin: left; background: linear-gradient(270deg, transparent, rgba(255, 217, 160, .8)); }
+.op-shell { width: 22px; height: 22px; }
+.op-shell path { stroke-dasharray: 60; stroke-dashoffset: 60; animation: opDraw 1s 2.05s ease-out forwards; }
+.op-eyebrow {
+  margin: 0; font: 600 clamp(10.5px, 1.25vw, 13px)/1.4 var(--font-body, Inter, system-ui, sans-serif); letter-spacing: .32em; text-transform: uppercase; color: #dfe8ff;
+  padding-left: .32em;
+}
+.op-eyebrow span { display: inline-block; opacity: 0; transform: translateY(8px); animation: opLetter .6s cubic-bezier(.2, .8, .2, 1) forwards; white-space: pre; }
+
+.op-skip {
+  position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 2;
+  display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .35); background: rgba(8, 18, 43, .35); color: #fff; cursor: pointer;
+  font: 600 12px/1 var(--font-body, Inter, system-ui, sans-serif); letter-spacing: .14em; text-transform: uppercase;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); opacity: 0; animation: opFade .5s .8s ease-out forwards;
+}
+.op-skip:hover, .op-skip:focus-visible { background: rgba(255, 255, 255, .16); outline: none; border-color: #fff; }
+.op-skip svg { width: 14px; height: 14px; }
+
+/* ---------- exit: a wave washes over the screen, then the tide pulls back ---------- */
+.sc-opener.is-exiting { pointer-events: none; }
+.is-exiting .op-sky, .is-exiting .op-stars, .is-exiting .op-glow, .is-exiting .op-sun, .is-exiting .op-glitter,
+.is-exiting .op-leap, .is-exiting .op-splash, .is-exiting .op-school, .is-exiting .op-bubbles,
+.is-exiting .op-wave-back, .is-exiting .op-wave-mid { animation: opUnder 1.25s linear both; }
+.is-exiting .op-wave-front { animation: opSurge 1.25s both; }
+.is-exiting .op-tag, .is-exiting .op-skip { opacity: 0; transform: translateY(6px); transition: opacity .3s, transform .3s; }
+.is-exiting .op-logo .ghost, .is-exiting .op-logo .shine { opacity: 0; transition: opacity .25s; }
+.is-exiting .op-logo .fill { animation: none; -webkit-mask: none; mask: none; }
+.is-exiting .op-logo-in { animation: none; }
+
+/* homepage hidden under the opener, then staggered in */
+html.sc-intro .site-header { opacity: 0; }
+html.sc-intro:not(.sc-landed) .site-header .logo-badge { visibility: hidden; }
+html.sc-intro:not(.sc-reveal) .hero-copy > *,
+html.sc-intro:not(.sc-reveal) .hero-card,
+html.sc-intro:not(.sc-reveal) .hero-foot { opacity: 0; transform: translateY(26px); }
+html.sc-intro:not(.sc-reveal) .tabbar,
+html.sc-intro:not(.sc-reveal) .preview-pill { opacity: 0; }
+html.sc-intro.sc-reveal .site-header { opacity: 1; transition: opacity .6s ease-out; }
+html.sc-reveal .hero-copy > *, html.sc-reveal .hero-card, html.sc-reveal .hero-foot {
+  transition: opacity .7s cubic-bezier(.2, .7, .2, 1), transform .9s cubic-bezier(.2, .7, .2, 1);
+}
+html.sc-reveal .tabbar, html.sc-reveal .preview-pill { transition: opacity .6s .5s ease-out; }
+html.sc-reveal .hero-copy > :nth-child(2) { transition-delay: .06s; }
+html.sc-reveal .hero-copy > :nth-child(3) { transition-delay: .12s; }
+html.sc-reveal .hero-copy > :nth-child(4) { transition-delay: .2s; }
+html.sc-reveal .hero-copy > :nth-child(5) { transition-delay: .27s; }
+html.sc-reveal .hero-copy > :nth-child(6) { transition-delay: .34s; }
+html.sc-reveal .hero-copy > :nth-child(7) { transition-delay: .4s; }
+html.sc-reveal .hero-card { transition-delay: .22s; }
+html.sc-reveal .hero-foot { transition-delay: .45s; }
+
+/* ---------- keyframes ---------- */
+@keyframes opSkyIn { from { opacity: 0; } }
+@keyframes opFade { to { opacity: 1; } }
+@keyframes opOut { to { opacity: 0; } }
+@keyframes opGlow { 0% { opacity: 0; } 60% { opacity: 1; } 100% { opacity: .85; } }
+@keyframes opTwinkle { 50% { opacity: .25; } }
+@keyframes opSunset {
+  0% { opacity: 0; transform: translate3d(0, -22vh, 0) scale(.9); }
+  15% { opacity: 1; }
+  100% { opacity: 1; transform: translate3d(0, calc(var(--sun) * .18), 0) scale(1.04); }
+}
+@keyframes opRise { from { transform: translate3d(0, 45vh, 0); } }
+@keyframes opRoll { to { transform: translate3d(-50%, 0, 0); } }
+@keyframes opGlint { 0%, 100% { opacity: .25; transform: scaleX(.55); } 50% { opacity: 1; transform: scaleX(1); } }
+@keyframes opLeapX { from { transform: translate3d(calc(var(--sun) * -1.2), 0, 0); } to { transform: translate3d(calc(var(--sun) * 1.2), 0, 0); } }
+@keyframes opLeapY {
+  0% { transform: translate3d(0, calc(var(--sun) * .3), 0); animation-timing-function: cubic-bezier(.2, .6, .35, 1); }
+  50% { transform: translate3d(0, calc(var(--sun) * -.68), 0); animation-timing-function: cubic-bezier(.65, 0, .8, .4); }
+  100% { transform: translate3d(0, calc(var(--sun) * .3), 0); }
+}
+@keyframes opLeapR { from { transform: rotate(-42deg); } to { transform: rotate(48deg); } }
+@keyframes opDrop {
+  0% { opacity: 0; transform: translate(0, 0) scale(.6); }
+  12% { opacity: .95; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3); }
+}
+@keyframes opSchool { from { transform: translate3d(110vw, 0, 0); } to { transform: translate3d(-40vw, 0, 0); } }
+@keyframes opBob { to { transform: translateY(-5px) rotate(-4deg); } }
+@keyframes opBubble { 0% { opacity: 0; transform: translateY(0) scale(.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26vh) translateX(10px) scale(1.1); } }
+@keyframes opLogoIn { from { opacity: 0; transform: translateY(18px) scale(.94); } }
+@keyframes opTide { from { -webkit-mask-position: 0% 0%; mask-position: 0% 0%; } to { -webkit-mask-position: 100% 100%; mask-position: 100% 100%; } }
+@keyframes opShine { from { background-position: 120% 0; } to { background-position: -30% 0; } }
+@keyframes opLine { to { transform: scaleX(1); } }
+@keyframes opDraw { to { stroke-dashoffset: 0; } }
+@keyframes opLetter { to { opacity: 1; transform: none; } }
+@keyframes opUnder { 0%, 46% { opacity: 1; } 47%, 100% { opacity: 0; } }
+@keyframes opSurge {
+  0% { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(.55, 0, .35, 1); }
+  40%, 47% { transform: translate3d(0, calc(-86vh - 70px), 0); animation-timing-function: cubic-bezier(.4, 0, .6, .9); }
+  100% { transform: translate3d(0, 24vh, 0); }
+}
+
+/* Landscape phones: give the logo more room above the horizon */
+@media (max-height: 480px) and (orientation: landscape) {
+  html.sc-intro .sc-opener { --hz: 70%; --sun: 22vmin; }
+  .op-logo { width: clamp(150px, 40vh, 260px); }
+  .op-wave-mid { top: 82%; } .op-wave-front { top: 90%; }
+  .op-tag { margin-top: 8px; }
+}
